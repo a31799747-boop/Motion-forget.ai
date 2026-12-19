@@ -1,0 +1,102 @@
+{
+  "entities": {
+    "MotionProject": {
+      "title": "MotionProject",
+      "description": "Cloud-synchronized animation and storyboard video project.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "title": { "type": "string", "description": "Project title (1-80 chars)" },
+        "prompt": { "type": "string", "description": "Master creator prompt (1-2000 chars)" },
+        "renderMode": { "type": "string", "enum": ["STICKMAN_2D", "STAGE_3D", "HYBRID"] },
+        "aspectRatio": { "type": "string", "enum": ["16:9", "9:16", "1:1"] },
+        "resolution": { "type": "string", "enum": ["720P", "1080P", "4K"] },
+        "fps": { "type": "integer", "enum": [24, 30, 60] },
+        "voiceTone": { "type": "string", "description": "AI voiceover tone label" },
+        "presetName": { "type": "string", "description": "Applied studio preset name" },
+        "sceneCount": { "type": "integer", "description": "Number of scenes in project (0-24)" },
+        "totalDurationSec": { "type": "number", "description": "Total duration in seconds (0-600)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId", "title", "prompt", "renderMode", "aspectRatio", "resolution",
+        "fps", "voiceTone", "presetName", "sceneCount", "totalDurationSec",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "MotionScene": {
+      "title": "MotionScene",
+      "description": "Single scene with stickman/3D rig keyframes, camera angle, and narration.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "projectId": { "type": "string", "description": "Parent project document ID" },
+        "orderIndex": { "type": "integer", "description": "Zero-based timeline order (0-50)" },
+        "title": { "type": "string", "description": "Scene title (1-80 chars)" },
+        "narration": { "type": "string", "description": "AI voiceover script (0-1000 chars)" },
+        "visualPrompt": { "type": "string", "description": "Storyboard visual prompt (0-1000 chars)" },
+        "cameraAngle": { "type": "string", "enum": ["WIDE", "MEDIUM", "CLOSE_UP", "ORBIT", "LOW_ANGLE", "TRACKING"] },
+        "motionStyle": { "type": "string", "enum": ["IDLE", "WALK", "RUN", "JUMP", "FIGHT_KICK", "WAVE", "DANCE", "CINEMATIC_PAN"] },
+        "renderStyle": { "type": "string", "enum": ["STICKMAN_2D", "STAGE_3D", "HYBRID"] },
+        "durationSec": { "type": "number", "description": "Scene duration in seconds (1-60)" },
+        "primaryColorHex": { "type": "string", "description": "Primary character color hex" },
+        "accentColorHex": { "type": "string", "description": "Accent/FX color hex" },
+        "bgColorHex": { "type": "string", "description": "Stage background color hex" },
+        "poseKeyframesJson": { "type": "string", "description": "Serialized articulated skeletal keyframes JSON" },
+        "storyboardUri": { "type": "string", "description": "Optional local URI/path of generated storyboard frame" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId", "projectId", "orderIndex", "title", "narration", "visualPrompt",
+        "cameraAngle", "motionStyle", "renderStyle", "durationSec",
+        "primaryColorHex", "accentColorHex", "bgColorHex", "poseKeyframesJson",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "StudioPreset": {
+      "title": "StudioPreset",
+      "description": "Custom creator preset for animation style, camera, voiceover, and export resolution.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "name": { "type": "string", "description": "Preset name (1-60 chars)" },
+        "category": { "type": "string", "enum": ["STICKMAN", "CINEMATIC_3D", "STORYBOARD", "VOICEOVER", "WORKFLOW"] },
+        "renderMode": { "type": "string", "enum": ["STICKMAN_2D", "STAGE_3D", "HYBRID"] },
+        "cameraAngle": { "type": "string", "enum": ["WIDE", "MEDIUM", "CLOSE_UP", "ORBIT", "LOW_ANGLE", "TRACKING"] },
+        "motionStyle": { "type": "string", "enum": ["IDLE", "WALK", "RUN", "JUMP", "FIGHT_KICK", "WAVE", "DANCE", "CINEMATIC_PAN"] },
+        "resolution": { "type": "string", "enum": ["720P", "1080P", "4K"] },
+        "fps": { "type": "integer", "enum": [24, 30, 60] },
+        "aspectRatio": { "type": "string", "enum": ["16:9", "9:16", "1:1"] },
+        "voicePitch": { "type": "number", "description": "TTS pitch multiplier (0.5-2.0)" },
+        "voiceRate": { "type": "number", "description": "TTS speech rate multiplier (0.5-2.0)" },
+        "primaryColorHex": { "type": "string", "description": "Primary character color hex" },
+        "accentColorHex": { "type": "string", "description": "Accent color hex" },
+        "systemPromptTemplate": { "type": "string", "description": "Reusable prompt modifier template" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": [
+        "userId", "name", "category", "renderMode", "cameraAngle", "motionStyle",
+        "resolution", "fps", "aspectRatio", "voicePitch", "voiceRate",
+        "primaryColorHex", "accentColorHex", "systemPromptTemplate",
+        "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/MotionProject" },
+      "description": "User-owned cloud-synchronized animation projects"
+    },
+    "/users/{userId}/projects/{projectId}/scenes/{sceneId}": {
+      "schema": { "$ref": "#/entities/MotionScene" },
+      "description": "Ordered scenes and skeletal keyframes belonging to a project"
+    },
+    "/users/{userId}/presets/{presetId}": {
+      "schema": { "$ref": "#/entities/StudioPreset" },
+      "description": "User-owned custom studio presets"
+    }
+  }
+}

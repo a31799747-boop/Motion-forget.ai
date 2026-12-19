@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">MotionForge</string>
+    <string name="studio_tagline">AI 3D, Stickman &amp; Storyboard Studio</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_in_subtitle">Sync animations, voiceover scripts, and studio presets across devices.</string>
+    <string name="sign_out">Sign out</string>
+    <string name="tab_director">AI Studio</string>
+    <string name="tab_stage">Stage 3D/2D</string>
+    <string name="tab_storyboard">Storyboard</string>
+    <string name="tab_presets">Presets</string>
+    <string name="tab_export">Export</string>
+    <string name="voice_command_hint">Tap mic or type a voice command (e.g. "Create 4K 3D drone intro")</string>
+    <string name="prompt_placeholder">Describe any animation, stickman duel, 3D product reveal, or storyboard video...</string>
+    <string name="cd_hero_banner">MotionForge 3D motion capture studio</string>
+    <string name="cd_voice_mic">Voice command microphone</string>
+    <string name="cd_play_pause">Toggle playback</string>
+    <string name="cd_blueprint">System blueprint and architecture</string>
+</resources>

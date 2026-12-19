@@ -1,0 +1,6 @@
+{
+  "name": "MotionForge",
+  "description": "AI-powered 3D & stickman animation studio with voice commands, real-time rendering, AI voiceover synthesis, high-res video export, and cloud-synced presets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

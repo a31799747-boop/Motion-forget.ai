@@ -1,0 +1,221 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidRenderMode(mode) {
+      return mode in ['STICKMAN_2D', 'STAGE_3D', 'HYBRID'];
+    }
+
+    function isValidAspectRatio(ratio) {
+      return ratio in ['16:9', '9:16', '1:1'];
+    }
+
+    function isValidResolution(res) {
+      return res in ['720P', '1080P', '4K'];
+    }
+
+    function isValidFps(fps) {
+      return fps is int && (fps == 24 || fps == 30 || fps == 60);
+    }
+
+    function isValidCameraAngle(angle) {
+      return angle in ['WIDE', 'MEDIUM', 'CLOSE_UP', 'ORBIT', 'LOW_ANGLE', 'TRACKING'];
+    }
+
+    function isValidMotionStyle(style) {
+      return style in ['IDLE', 'WALK', 'RUN', 'JUMP', 'FIGHT_KICK', 'WAVE', 'DANCE', 'CINEMATIC_PAN'];
+    }
+
+    function isValidPresetCategory(cat) {
+      return cat in ['STICKMAN', 'CINEMATIC_3D', 'STORYBOARD', 'VOICEOVER', 'WORKFLOW'];
+    }
+
+    function isValidHexColor(hex) {
+      return hex is string && hex.size() >= 7 && hex.size() <= 9 && hex.matches('^#[0-9A-Fa-f]{6,8}$');
+    }
+
+    function isValidProject(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 2000 &&
+             isValidRenderMode(data.renderMode) &&
+             isValidAspectRatio(data.aspectRatio) &&
+             isValidResolution(data.resolution) &&
+             isValidFps(data.fps) &&
+             data.voiceTone is string && data.voiceTone.size() >= 1 && data.voiceTone.size() <= 40 &&
+             data.presetName is string && data.presetName.size() <= 60 &&
+             data.sceneCount is int && data.sceneCount >= 0 && data.sceneCount <= 24 &&
+             data.totalDurationSec is number && data.totalDurationSec >= 0 && data.totalDurationSec <= 600 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidScene(data, userId, projectId) {
+      return data.userId is string && data.userId == userId &&
+             data.projectId is string && data.projectId == projectId && isValidId(data.projectId) &&
+             data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 50 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.narration is string && data.narration.size() <= 1000 &&
+             data.visualPrompt is string && data.visualPrompt.size() <= 1000 &&
+             isValidCameraAngle(data.cameraAngle) &&
+             isValidMotionStyle(data.motionStyle) &&
+             isValidRenderMode(data.renderStyle) &&
+             data.durationSec is number && data.durationSec >= 1 && data.durationSec <= 60 &&
+             isValidHexColor(data.primaryColorHex) &&
+             isValidHexColor(data.accentColorHex) &&
+             isValidHexColor(data.bgColorHex) &&
+             data.poseKeyframesJson is string && data.poseKeyframesJson.size() <= 16000 &&
+             (!('storyboardUri' in data) || (data.storyboardUri is string && data.storyboardUri.size() <= 400)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPreset(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             isValidPresetCategory(data.category) &&
+             isValidRenderMode(data.renderMode) &&
+             isValidCameraAngle(data.cameraAngle) &&
+             isValidMotionStyle(data.motionStyle) &&
+             isValidResolution(data.resolution) &&
+             isValidFps(data.fps) &&
+             isValidAspectRatio(data.aspectRatio) &&
+             data.voicePitch is number && data.voicePitch >= 0.5 && data.voicePitch <= 2.0 &&
+             data.voiceRate is number && data.voiceRate >= 0.5 && data.voiceRate <= 2.0 &&
+             isValidHexColor(data.primaryColorHex) &&
+             isValidHexColor(data.accentColorHex) &&
+             data.systemPromptTemplate is string && data.systemPromptTemplate.size() <= 1000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/projects/{projectId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(projectId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'prompt', 'renderMode', 'aspectRatio', 'resolution',
+                         'fps', 'voiceTone', 'presetName', 'sceneCount', 'totalDurationSec',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'prompt', 'renderMode', 'aspectRatio', 'resolution',
+                         'fps', 'voiceTone', 'presetName', 'sceneCount', 'totalDurationSec',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidProject(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(projectId) &&
+                       isValidProject(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'prompt', 'renderMode', 'aspectRatio', 'resolution',
+                         'fps', 'voiceTone', 'presetName', 'sceneCount', 'totalDurationSec',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(projectId);
+
+      match /scenes/{sceneId} {
+        allow list: if isOwner(userId) && isValidId(projectId);
+        allow get: if isOwner(userId) && isValidId(projectId) && isValidId(sceneId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(sceneId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'projectId', 'orderIndex', 'title', 'narration', 'visualPrompt',
+                           'cameraAngle', 'motionStyle', 'renderStyle', 'durationSec',
+                           'primaryColorHex', 'accentColorHex', 'bgColorHex', 'poseKeyframesJson',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'projectId', 'orderIndex', 'title', 'narration', 'visualPrompt',
+                           'cameraAngle', 'motionStyle', 'renderStyle', 'durationSec',
+                           'primaryColorHex', 'accentColorHex', 'bgColorHex', 'poseKeyframesJson',
+                           'storyboardUri', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidScene(incoming(), userId, projectId) &&
+                         existsAfter(/databases/$(database)/documents/users/$(userId)/projects/$(projectId));
+
+        allow update: if isOwner(userId) &&
+                         isValidId(projectId) &&
+                         isValidId(sceneId) &&
+                         isValidScene(incoming(), userId, projectId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().projectId == existing().projectId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'orderIndex', 'title', 'narration', 'visualPrompt',
+                           'cameraAngle', 'motionStyle', 'renderStyle', 'durationSec',
+                           'primaryColorHex', 'accentColorHex', 'bgColorHex', 'poseKeyframesJson',
+                           'storyboardUri', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(sceneId);
+      }
+    }
+
+    match /users/{userId}/presets/{presetId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(presetId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(presetId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'category', 'renderMode', 'cameraAngle', 'motionStyle',
+                         'resolution', 'fps', 'aspectRatio', 'voicePitch', 'voiceRate',
+                         'primaryColorHex', 'accentColorHex', 'systemPromptTemplate',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'category', 'renderMode', 'cameraAngle', 'motionStyle',
+                         'resolution', 'fps', 'aspectRatio', 'voicePitch', 'voiceRate',
+                         'primaryColorHex', 'accentColorHex', 'systemPromptTemplate',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPreset(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(presetId) &&
+                       isValidPreset(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'category', 'renderMode', 'cameraAngle', 'motionStyle',
+                         'resolution', 'fps', 'aspectRatio', 'voicePitch', 'voiceRate',
+                         'primaryColorHex', 'accentColorHex', 'systemPromptTemplate',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(presetId);
+    }
+  }
+}
