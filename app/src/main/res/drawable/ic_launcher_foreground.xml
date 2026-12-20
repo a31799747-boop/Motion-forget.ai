@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/ic_motionforge_mark_1797531709783"
+        android:drawable="@drawable/ic_motionforge_mark_1797703435722"
         android:gravity="center" />
 </layer-list>

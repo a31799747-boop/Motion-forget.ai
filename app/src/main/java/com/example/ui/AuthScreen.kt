@@ -250,7 +250,7 @@ fun AuthScreen(onAuthSuccess: () -> Unit) {
                     )
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.img_studio_hero_1797531710285),
+                    painter = painterResource(id = R.drawable.img_studio_hero_1797703436676),
                     contentDescription = stringResource(R.string.cd_hero_banner),
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop

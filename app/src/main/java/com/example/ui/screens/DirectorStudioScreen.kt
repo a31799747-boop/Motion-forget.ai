@@ -133,7 +133,7 @@ fun DirectorStudioScreen(
                         .clip(RoundedCornerShape(22.dp))
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.img_studio_hero_1797531710285),
+                        painter = painterResource(id = R.drawable.img_studio_hero_1797703436676),
                         contentDescription = stringResource(R.string.cd_hero_banner),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
